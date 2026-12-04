@@ -1,0 +1,42 @@
+name: build-data-layer-v0.3.0
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Unpack v0.3.0
+        shell: pwsh
+        run: |
+          Expand-Archive `
+            -LiteralPath ai-client-data-layer-v0.3.0.zip `
+            -DestinationPath probe `
+            -Force
+
+      - name: Install dependencies
+        working-directory: probe
+        run: npm install
+
+      - name: Build application
+        working-directory: probe
+        run: npm run build:app
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIClient-data-layer-v0.3.0-Win7-x64
+          path: probe/release/win-unpacked
+          if-no-files-found: error
+          retention-days: 3
